@@ -599,3 +599,8 @@ renderCart();
 renderOrders();
 renderKitchen();
 renderReport();
+if (navigator.onLine) {
+  scheduleSync();
+} else {
+  setSyncStatus("Đang ngoại tuyến");
+}
