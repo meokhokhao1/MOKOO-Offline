@@ -1,0 +1,6 @@
+{
+  "appId": "vn.mokoo.offline",
+  "appName": "MOKOO Offline",
+  "webDir": "public",
+  "bundledWebRuntime": false
+}
