@@ -3,66 +3,677 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MOKOO Offline</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#123d30">
+<title>MOKOO - Quản lý bán hàng</title>
+
 <style>
-body{font-family:Arial;background:#f3f5f2;margin:0;color:#20352a}
-header{background:#193c2c;color:white;padding:20px}
-main{padding:14px;max-width:650px;margin:auto}
-h1{margin:0}
-button{border:0;border-radius:9px;padding:11px;background:#246b49;color:white;font-weight:bold}
-input{padding:12px;border:1px solid #ddd;border-radius:8px;width:90%}
-.item,.panel{background:white;padding:13px;margin:9px 0;border-radius:12px}
-.item{display:flex;justify-content:space-between;align-items:center}
-.tabs{display:flex;gap:6px;overflow:auto;margin:15px 0}
-.tabs button{background:#dce8df;color:#193c2c}
-.tabs button.active{background:#246b49;color:white}
-.page{display:none}.page.active{display:block}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.price{font-weight:bold}
-.qty button{padding:7px 12px}
-.total{font-size:21px;font-weight:bold}
+:root {
+  --green: #174b39;
+  --green2: #267653;
+  --light: #e8f2eb;
+  --cream: #f6f7f2;
+  --white: #ffffff;
+  --text: #20372d;
+  --muted: #829087;
+  --red: #c94b43;
+  --shadow: 0 8px 25px rgba(25,65,47,.08);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  padding-bottom: 90px;
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 0;
+}
+
+header {
+  color: white;
+  padding: 25px 20px 30px;
+  background: linear-gradient(135deg, #123d30, #287653);
+  border-radius: 0 0 28px 28px;
+  position: relative;
+  overflow: hidden;
+  animation: headerIn .65s ease both;
+}
+
+header:after {
+  content: "";
+  position: absolute;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.07);
+  right: -65px;
+  top: -75px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  z-index: 1;
+}
+
+.logo {
+  font-size: 29px;
+  font-weight: 900;
+  letter-spacing: 3px;
+}
+
+.brand small {
+  opacity: .8;
+  display: block;
+  margin-top: 5px;
+  letter-spacing: 1px;
+}
+
+.header-label {
+  font-size: 12px;
+  padding: 8px 12px;
+  border-radius: 20px;
+  background: rgba(255,255,255,.15);
+}
+
+main {
+  width: 100%;
+  max-width: 720px;
+  padding: 17px 15px 25px;
+  margin: auto;
+}
+
+.page {
+  display: none;
+  animation: pageIn .3s ease both;
+}
+
+.page.active {
+  display: block;
+}
+
+.section-title {
+  font-size: 21px;
+  font-weight: 800;
+  margin: 8px 0 5px;
+}
+
+.sub-title {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 17px;
+}
+
+.search-box {
+  background: white;
+  border-radius: 15px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  box-shadow: var(--shadow);
+  margin: 17px 0 13px;
+}
+
+.search-box span {
+  font-size: 19px;
+}
+
+.search-box input {
+  width: 100%;
+  border: 0;
+  outline: none;
+  padding: 15px 10px;
+  background: transparent;
+}
+
+.category-list {
+  display: flex;
+  gap: 9px;
+  overflow-x: auto;
+  padding: 4px 1px 13px;
+  scrollbar-width: none;
+}
+
+.category-list::-webkit-scrollbar {
+  display: none;
+}
+
+.category-btn {
+  white-space: nowrap;
+  padding: 10px 15px;
+  border-radius: 30px;
+  color: var(--green);
+  background: white;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(0,0,0,.04);
+  transition: .2s;
+}
+
+.category-btn.active {
+  color: white;
+  background: var(--green);
+  box-shadow: 0 5px 14px rgba(23,75,57,.2);
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.food-card {
+  background: white;
+  border-radius: 18px;
+  padding: 14px 12px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+  animation: cardIn .4s ease both;
+  transition: transform .18s, box-shadow .18s;
+}
+
+.food-card:active {
+  transform: scale(.96);
+  box-shadow: 0 3px 10px rgba(0,0,0,.08);
+}
+
+.food-icon {
+  height: 55px;
+  width: 55px;
+  border-radius: 16px;
+  background: var(--light);
+  display: grid;
+  place-items: center;
+  font-size: 29px;
+  margin-bottom: 12px;
+}
+
+.food-name {
+  font-weight: 700;
+  font-size: 14px;
+  min-height: 36px;
+  line-height: 1.35;
+}
+
+.food-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  margin-top: 12px;
+}
+
+.food-price {
+  color: var(--green2);
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.add-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  color: white;
+  background: var(--green2);
+  font-size: 23px;
+  transition: .18s;
+}
+
+.add-btn:active, .primary-btn:active, .nav-btn:active {
+  transform: scale(.92);
+}
+
+.panel {
+  background: white;
+  border-radius: 19px;
+  padding: 16px;
+  margin: 13px 0;
+  box-shadow: var(--shadow);
+}
+
+.panel-title {
+  font-size: 17px;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+input.text-input {
+  width: 100%;
+  border: 1px solid #e6ebe6;
+  border-radius: 12px;
+  padding: 13px;
+  outline: none;
+  background: #fafcf9;
+  margin: 5px 0 10px;
+}
+
+input.text-input:focus {
+  border-color: var(--green2);
+  box-shadow: 0 0 0 3px rgba(38,118,83,.1);
+}
+
+.cart-row, .order-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid #edf0ec;
+}
+
+.cart-row:last-child, .order-row:last-child {
+  border-bottom: 0;
+}
+
+.cart-name {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cart-price {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.qty-controls {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.qty-btn {
+  width: 29px;
+  height: 29px;
+  border-radius: 9px;
+  background: var(--light);
+  color: var(--green);
+  font-weight: 800;
+}
+
+.qty-number {
+  font-weight: 800;
+  min-width: 14px;
+  text-align: center;
+}
+
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 0;
+  margin-top: 5px;
+  border-top: 1px dashed #dce5dc;
+}
+
+.total-number {
+  color: var(--green2);
+  font-size: 24px;
+  font-weight: 900;
+}
+
+.primary-btn {
+  width: 100%;
+  padding: 15px;
+  color: white;
+  background: linear-gradient(120deg, var(--green), var(--green2));
+  border-radius: 14px;
+  font-weight: 800;
+  box-shadow: 0 7px 16px rgba(23,75,57,.18);
+  transition: transform .15s;
+}
+
+.secondary-btn {
+  width: 100%;
+  padding: 13px;
+  color: var(--green);
+  background: var(--light);
+  border-radius: 13px;
+  font-weight: 700;
+  margin-top: 8px;
+}
+
+.danger-btn {
+  width: 100%;
+  padding: 13px;
+  color: white;
+  background: var(--red);
+  border-radius: 13px;
+  font-weight: 700;
+  margin-top: 9px;
+}
+
+.bottom-nav {
+  position: fixed;
+  z-index: 10;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(255,255,255,.97);
+  backdrop-filter: blur(15px);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 9px 5px calc(9px + env(safe-area-inset-bottom));
+  box-shadow: 0 -5px 25px rgba(0,0,0,.07);
+}
+
+.nav-btn {
+  background: transparent;
+  color: #87948b;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  transition: .2s;
+  padding: 4px 0;
+}
+
+.nav-icon {
+  font-size: 21px;
+}
+
+.nav-btn.active {
+  color: var(--green2);
+  transform: translateY(-3px);
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.stat-card {
+  background: white;
+  border-radius: 17px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.stat-value {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--green);
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+
+.status {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #fff2d8;
+  color: #96631a;
+  margin: 7px 0;
+}
+
+.status.done {
+  background: #e1f4e7;
+  color: #237447;
+}
+
+.small-btn {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--green2);
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  margin-top: 7px;
+}
+
+.delete-one {
+  background: #fbe9e7;
+  color: #b43d36;
+}
+
+.empty {
+  text-align: center;
+  padding: 30px 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.empty-icon {
+  font-size: 38px;
+  margin-bottom: 10px;
+}
+
+.toast {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  bottom: 95px;
+  transform: translate(-50%, 20px);
+  opacity: 0;
+  background: #173f32;
+  color: white;
+  border-radius: 30px;
+  padding: 12px 20px;
+  font-size: 13px;
+  pointer-events: none;
+  transition: .3s;
+  box-shadow: var(--shadow);
+  white-space: nowrap;
+}
+
+.toast.show {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+
+.splash {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  background: linear-gradient(145deg, #123d30, #287653);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  animation: splashOut .6s ease 1.7s forwards;
+}
+
+.splash-logo {
+  font-size: 48px;
+  font-weight: 900;
+  letter-spacing: 7px;
+  animation: logoIn .8s cubic-bezier(.2,.8,.2,1) both;
+}
+
+.splash-line {
+  width: 65px;
+  height: 3px;
+  background: white;
+  border-radius: 5px;
+  margin-top: 18px;
+  animation: lineIn .8s ease .3s both;
+}
+
+.splash-caption {
+  margin-top: 15px;
+  letter-spacing: 3px;
+  font-size: 10px;
+  opacity: .8;
+  animation: pageIn .7s ease .5s both;
+}
+
+@keyframes logoIn {
+  from { opacity: 0; transform: scale(.65) translateY(20px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes lineIn {
+  from { width: 0; opacity: 0; }
+  to { width: 65px; opacity: 1; }
+}
+
+@keyframes splashOut {
+  to { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+
+@keyframes headerIn {
+  from { opacity: 0; transform: translateY(-18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(12px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
 </style>
 </head>
+
 <body>
+
+<div class="splash" id="splash">
+  <div class="splash-logo">MOKOO</div>
+  <div class="splash-line"></div>
+  <div class="splash-caption">OFFLINE POS SYSTEM</div>
+</div>
+
 <header>
-<h1>MOKOO</h1>
-<p>Ứng dụng quản lý bán hàng Offline</p>
+  <div class="brand">
+    <div>
+      <div class="logo">MOKOO</div>
+      <small>QUẢN LÝ BÁN HÀNG</small>
+    </div>
+    <div class="header-label">● OFFLINE</div>
+  </div>
 </header>
+
 <main>
-<nav class="tabs">
-<button class="active" data-page="sale">Bán hàng</button>
-<button data-page="orders">Đơn hàng</button>
-<button data-page="kitchen">Nhà bếp</button>
-<button data-page="report">Doanh thu</button>
-</nav>
-<section id="sale" class="page active">
-<input id="customer" placeholder="Tên khách hoặc số bàn">
-<div id="menu"></div>
-<div class="panel">
-<h3>Giỏ hàng</h3>
-<div id="cart">Chưa có món</div>
-<p class="row"><b>Tổng tiền</b><span class="total" id="total">0đ</span></p>
-<button id="checkout" style="width:100%">LƯU ĐƠN HÀNG</button>
-</div>
-</section>
-<section id="orders" class="page">
-<h3>Danh sách đơn hàng</h3>
-<div id="orderList"></div>
-</section>
-<section id="kitchen" class="page">
-<h3>Đơn hàng nhà bếp</h3>
-<div id="kitchenList"></div>
-</section>
-<section id="report" class="page">
-<div class="panel">
-<h3>Doanh thu hoàn thành</h3>
-<div class="total" id="revenue">0đ</div>
-<p id="count"></p>
-</div>
-<button id="backup">Sao lưu dữ liệu</button>
-</section>
+  <section id="sale" class="page active">
+    <div class="section-title">Xin chào! 👋</div>
+    <div class="sub-title">Hôm nay bạn muốn phục vụ món gì?</div>
+
+    <div class="search-box">
+      <span>⌕</span>
+      <input id="search" type="search" placeholder="Tìm món ăn, thức uống...">
+    </div>
+
+    <div class="category-list" id="categories"></div>
+    <div class="menu-grid" id="menu"></div>
+
+    <div class="panel">
+      <div class="panel-title">🛒 Giỏ hàng của bạn</div>
+      <input id="customer" class="text-input" placeholder="Tên khách hàng hoặc số bàn">
+      <div id="cart"></div>
+      <div class="total-row">
+        <b>TỔNG THANH TOÁN</b>
+        <span class="total-number" id="total">0đ</span>
+      </div>
+      <button class="primary-btn" id="checkout">✓ LƯU ĐƠN HÀNG</button>
+    </div>
+  </section>
+
+  <section id="orders" class="page">
+    <div class="section-title">📋 Đơn hàng</div>
+    <div class="sub-title">Theo dõi các đơn hàng đã tạo</div>
+    <div id="orderList"></div>
+  </section>
+
+  <section id="kitchen" class="page">
+    <div class="section-title">👨‍🍳 Nhà bếp</div>
+    <div class="sub-title">Các món đang chờ chế biến</div>
+    <div id="kitchenList"></div>
+  </section>
+
+  <section id="report" class="page">
+    <div class="section-title">📊 Thống kê</div>
+    <div class="sub-title">Tổng quan hoạt động bán hàng</div>
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-label">Doanh thu hoàn thành</div>
+        <div class="stat-value" id="revenue">0đ</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Đơn hoàn thành</div>
+        <div class="stat-value" id="count">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Đơn đang chờ</div>
+        <div class="stat-value" id="pending">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Tổng số đơn</div>
+        <div class="stat-value" id="allCount">0</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">🧾 Quản lý dữ liệu</div>
+      <button class="secondary-btn" id="backup">⬇ Sao lưu dữ liệu</button>
+      <button class="secondary-btn" id="restore">⬆ Khôi phục dữ liệu</button>
+      <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+      <button class="danger-btn" id="deleteOrders">Xóa toàn bộ đơn hàng</button>
+      <button class="danger-btn" id="deleteRevenue">Xóa đơn đã hoàn thành</button>
+      <button class="danger-btn" id="deleteAll">Xóa toàn bộ dữ liệu</button>
+    </div>
+  </section>
 </main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-page="sale">
+    <span class="nav-icon">🛍️</span>
+    <span>Bán hàng</span>
+  </button>
+  <button class="nav-btn" data-page="orders">
+    <span class="nav-icon">📋</span>
+    <span>Đơn hàng</span>
+  </button>
+  <button class="nav-btn" data-page="kitchen">
+    <span class="nav-icon">🍳</span>
+    <span>Nhà bếp</span>
+  </button>
+  <button class="nav-btn" data-page="report">
+    <span class="nav-icon">📊</span>
+    <span>Thống kê</span>
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
 <script src="app.js"></script>
 </body>
 </html>
