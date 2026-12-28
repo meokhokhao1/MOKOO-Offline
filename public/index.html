@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOKOO Offline</title>
+<style>
+body{font-family:Arial;background:#f3f5f2;margin:0;color:#20352a}
+header{background:#193c2c;color:white;padding:20px}
+main{padding:14px;max-width:650px;margin:auto}
+h1{margin:0}
+button{border:0;border-radius:9px;padding:11px;background:#246b49;color:white;font-weight:bold}
+input{padding:12px;border:1px solid #ddd;border-radius:8px;width:90%}
+.item,.panel{background:white;padding:13px;margin:9px 0;border-radius:12px}
+.item{display:flex;justify-content:space-between;align-items:center}
+.tabs{display:flex;gap:6px;overflow:auto;margin:15px 0}
+.tabs button{background:#dce8df;color:#193c2c}
+.tabs button.active{background:#246b49;color:white}
+.page{display:none}.page.active{display:block}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.price{font-weight:bold}
+.qty button{padding:7px 12px}
+.total{font-size:21px;font-weight:bold}
+</style>
+</head>
+<body>
+<header>
+<h1>MOKOO</h1>
+<p>Ứng dụng quản lý bán hàng Offline</p>
+</header>
+<main>
+<nav class="tabs">
+<button class="active" data-page="sale">Bán hàng</button>
+<button data-page="orders">Đơn hàng</button>
+<button data-page="kitchen">Nhà bếp</button>
+<button data-page="report">Doanh thu</button>
+</nav>
+<section id="sale" class="page active">
+<input id="customer" placeholder="Tên khách hoặc số bàn">
+<div id="menu"></div>
+<div class="panel">
+<h3>Giỏ hàng</h3>
+<div id="cart">Chưa có món</div>
+<p class="row"><b>Tổng tiền</b><span class="total" id="total">0đ</span></p>
+<button id="checkout" style="width:100%">LƯU ĐƠN HÀNG</button>
+</div>
+</section>
+<section id="orders" class="page">
+<h3>Danh sách đơn hàng</h3>
+<div id="orderList"></div>
+</section>
+<section id="kitchen" class="page">
+<h3>Đơn hàng nhà bếp</h3>
+<div id="kitchenList"></div>
+</section>
+<section id="report" class="page">
+<div class="panel">
+<h3>Doanh thu hoàn thành</h3>
+<div class="total" id="revenue">0đ</div>
+<p id="count"></p>
+</div>
+<button id="backup">Sao lưu dữ liệu</button>
+</section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
