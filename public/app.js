@@ -19,6 +19,111 @@ const menuItems = [
 ];
 
 const STORAGE_KEY = "mokoo_orders";
+// CẤU HÌNH ĐỒNG BỘ MOKOO
+const MOKOO_SERVER_URL =
+  "https://script.google.com/macros/s/AKfycbx8RsS67NCOV4UTQdxZHDsDAUDcz565u2AuW2Sr3JQ-jEv_ab9TPCnevGYe4kPtw9pupQ/exec";
+
+// Điền mã đồng bộ tại thiết bị của bạn.
+// Không gửi mã này trong cuộc trò chuyện.
+const MOKOO_SYNC_TOKEN = "THAY_MA_DONG_BO_TAI_DAY";
+
+const SYNC_STORAGE_KEY = "mokoo_sync_pending";
+let syncTimer = null;
+
+let syncInProgress = false;
+
+// Kiểm tra xem có kết nối Internet hay không.
+function isOnline() {
+  return navigator.onLine;
+}
+
+// Ghi nhận trạng thái đồng bộ.
+function setSyncStatus(message) {
+  const element = document.getElementById("syncStatus");
+  if (element) element.textContent = message;
+}
+
+// Đánh dấu dữ liệu cần đồng bộ.
+function markSyncPending() {
+  localStorage.setItem(SYNC_STORAGE_KEY, "yes");
+}
+
+// Gửi dữ liệu lên máy chủ.
+async function syncOrders() {
+  if (!isOnline()) {
+    markSyncPending();
+    setSyncStatus("Đang chờ Internet");
+    return;
+  }
+
+  if (syncInProgress) return;
+
+  syncInProgress = true;
+  setSyncStatus("Đang đồng bộ...");
+
+  try {
+    const response = await fetch(MOKOO_SERVER_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify({
+        token: MOKOO_SYNC_TOKEN,
+        orders: orders
+      }),
+      redirect: "follow"
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || result.success !== true) {
+      throw new Error(result.message || "Máy chủ từ chối dữ liệu");
+    }
+
+    localStorage.removeItem(SYNC_STORAGE_KEY);
+    setSyncStatus("Đã đồng bộ");
+
+    showToast("Đồng bộ MOKOO thành công");
+
+  } catch (error) {
+    markSyncPending();
+    setSyncStatus("Chưa đồng bộ");
+    console.error("MOKOO Sync Error:", error);
+
+  } finally {
+    syncInProgress = false;
+  }
+}
+
+// Chờ một chút sau khi thay đổi dữ liệu rồi mới đồng bộ.
+function scheduleSync() {
+  markSyncPending();
+
+  clearTimeout(syncTimer);
+
+  syncTimer = setTimeout(() => {
+    syncOrders();
+  }, 1500);
+}
+
+// Tự đồng bộ khi điện thoại có Internet trở lại.
+window.addEventListener("online", () => {
+  setSyncStatus("Đang kết nối...");
+  syncOrders();
+});
+
+window.addEventListener("offline", () => {
+  markSyncPending();
+  setSyncStatus("Đang ngoại tuyến");
+});
+
+// Thử đồng bộ lại khi mở ứng dụng.
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && localStorage.getItem(SYNC_STORAGE_KEY) === "yes") {
+    syncOrders();
+  }
+});
+
 
 let cart = {};
 let activeCategory = "Tất cả";
@@ -289,11 +394,13 @@ function renderReport() {
   document.getElementById("allCount").textContent = orders.length;
 }
 
+
 function refreshAll() {
   saveOrders();
   renderOrders();
   renderKitchen();
   renderReport();
+  scheduleSync();
 }
 
 function completeOrder(id) {
@@ -341,7 +448,7 @@ document.getElementById("checkout").addEventListener("click", () => {
     createdAt: new Date().toISOString()
   };
 
-  orders.push(order);
+    orders.push(order);
 
   try {
     saveOrders();
@@ -350,6 +457,8 @@ document.getElementById("checkout").addEventListener("click", () => {
     alert("Không thể lưu đơn hàng. Hãy kiểm tra dung lượng lưu trữ.");
     return;
   }
+
+  scheduleSync();
 
   cart = {};
   document.getElementById("customer").value = "";
